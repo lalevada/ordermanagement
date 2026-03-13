@@ -1,0 +1,105 @@
+package com.codetest.productorders.api.controller;
+
+import com.codetest.productorders.api.dto.OrderDto;
+import com.codetest.productorders.api.mapper.OrderMapper;
+import com.codetest.productorders.core.domain.Order;
+import com.codetest.productorders.core.domain.Product;
+import com.codetest.productorders.core.service.OrderService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
+
+import static org.hamcrest.Matchers.hasItem;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@WebMvcTest(OrderController.class)
+@WithMockUser
+class OrderControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockitoBean
+    private OrderService orderService;
+
+    @MockitoBean
+    private OrderMapper orderMapper;
+
+    private Order order;
+    private OrderDto orderDto;
+
+    @BeforeEach
+    void setUp() {
+        Product trousers = new Product();
+        trousers.setId(1L);
+        trousers.setName("trousers");
+        trousers.setPrice(new BigDecimal("51.27"));
+
+        Product hat = new Product();
+        hat.setId(2L);
+        hat.setName("hat");
+        hat.setPrice(new BigDecimal("13.05"));
+
+        order = new Order();
+        order.setId(1L);
+        order.setOrderNumber("ORD-001");
+        order.setTotalPrice(new BigDecimal("64.32"));
+        order.setProducts(List.of(trousers, hat));
+
+        orderDto = new OrderDto(1L, "ORD-001", new BigDecimal("64.32"), List.of(trousers, hat));
+    }
+
+    @Test
+    void getOrderFound() throws Exception {
+        when(orderService.getOrderById(1L)).thenReturn(Optional.of(order));
+        when(orderMapper.toDto(order)).thenReturn(orderDto);
+
+        mockMvc.perform(get("/v1/orders/1").accept(MediaType.APPLICATION_JSON))
+               .andExpect(status().isOk())
+               .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+               .andExpect(jsonPath("$.id").value(1))
+               .andExpect(jsonPath("$.orderNumber").value("ORD-001"))
+               .andExpect(jsonPath("$.totalPrice").value(64.32))
+               .andExpect(jsonPath("$.products").isArray())
+               .andExpect(jsonPath("$.products.length()").value(2));
+    }
+
+    @Test
+    void getOrderNotFound() throws Exception {
+        when(orderService.getOrderById(99L)).thenReturn(Optional.empty());
+
+        mockMvc.perform(get("/v1/orders/99").accept(MediaType.APPLICATION_JSON))
+               .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void getOrderIdIsZero() throws Exception {
+         mockMvc.perform(get("/v1/orders/0").accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.errors").isArray())
+                .andExpect(jsonPath("$.errors.length()").value(1))
+                .andExpect(jsonPath("$.errors", hasItem("getOrder.id: must be greater than or equal to 1")));
+    }
+
+    @Test
+    void getOrderIdIsNegative() throws Exception {
+        mockMvc.perform(get("/v1/orders/-1").accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.errors").isArray())
+                .andExpect(jsonPath("$.errors.length()").value(1))
+                .andExpect(jsonPath("$.errors", hasItem("getOrder.id: must be greater than or equal to 1")));
+    }
+}
