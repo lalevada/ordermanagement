@@ -58,13 +58,11 @@ class OrderRepositoryTest {
         Order order = new Order();
         order.setOrderNumber("ORD-001");
         order.setProducts(List.of(trousers, hat, hat, shirt, socks, belt, belt));
-        order.setTotalPrice(new BigDecimal("142.36"));
 
         Order saved = orderRepository.save(order);
 
         assertThat(saved.getId()).isNotNull();
         assertThat(saved.getProducts()).hasSize(7);
-        assertThat(saved.getTotalPrice()).isEqualByComparingTo("142.36");
     }
 
     @Test
@@ -72,13 +70,11 @@ class OrderRepositoryTest {
         Order order1 = new Order();
         order1.setOrderNumber("ORD-001");
         order1.setProducts(List.of(trousers));
-        order1.setTotalPrice(new BigDecimal("51.27"));
         orderRepository.save(order1);
 
         Order order2 = new Order();
         order2.setOrderNumber("ORD-002");
         order2.setProducts(List.of(hat));
-        order2.setTotalPrice(new BigDecimal("13.05"));
         orderRepository.save(order2);
 
         Iterable<Order> orders = orderRepository.findAll();
@@ -91,14 +87,12 @@ class OrderRepositoryTest {
         Order order = new Order();
         order.setOrderNumber("ORD-001");
         order.setProducts(List.of(trousers, hat));
-        order.setTotalPrice(new BigDecimal("64.32"));
         Order saved = orderRepository.save(order);
 
         Optional<Order> found = orderRepository.findById(saved.getId());
 
         assertThat(found).isPresent();
         assertThat(found.get().getOrderNumber()).isEqualTo("ORD-001");
-        assertThat(found.get().getTotalPrice()).isEqualByComparingTo("64.32");
 
         List<Product> products = found.get().getProducts();
         assertThat(products).hasSize(2);
@@ -115,7 +109,6 @@ class OrderRepositoryTest {
         Order order = new Order();
         order.setOrderNumber("ORD-001");
         order.setProducts(List.of(trousers, hat));
-        order.setTotalPrice(new BigDecimal("64.32"));
         orderRepository.save(order);
 
         Optional<Order> found = orderRepository.findById(Long.MAX_VALUE);

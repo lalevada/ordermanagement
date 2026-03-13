@@ -21,7 +21,7 @@ public class Order {
     private Long id;
     @Column(name = "order_number")
     private String orderNumber;
-    @Column(name = "total_price", precision = 19, scale = 2)// 64-bit NUMERIC column
+    @Transient
     private BigDecimal totalPrice;
     @ManyToMany
     @JoinTable(
