@@ -49,16 +49,16 @@ class OrderMapperTest {
     void toDto() {
         OrderDto result = orderMapper.toDto(order);
 
-        assertThat(result.id()).isEqualTo(1L);
-        assertThat(result.orderNumber()).isEqualTo("ORD-001");
-        assertThat(result.totalPrice()).isEqualByComparingTo("64.32");
-        assertThat(result.products()).hasSize(2);
-        assertThat(result.products().getFirst().getId()).isEqualTo(1L);
-        assertThat(result.products().getFirst().getName()).isEqualTo("trousers");
-        assertThat(result.products().getFirst().getPrice()).isEqualByComparingTo("51.27");
-        assertThat(result.products().get(1).getId()).isEqualTo(2L);
-        assertThat(result.products().get(1).getName()).isEqualTo("hat");
-        assertThat(result.products().get(1).getPrice()).isEqualByComparingTo("13.05");
+        assertThat(result.getId()).isEqualTo(1L);
+        assertThat(result.getOrderNumber()).isEqualTo("ORD-001");
+        assertThat(result.getTotalPrice()).isEqualByComparingTo("64.32");
+        assertThat(result.getProducts()).hasSize(2);
+        assertThat(result.getProducts().getFirst().getId()).isEqualTo(1L);
+        assertThat(result.getProducts().getFirst().getName()).isEqualTo("trousers");
+        assertThat(result.getProducts().getFirst().getPrice()).isEqualByComparingTo("51.27");
+        assertThat(result.getProducts().get(1).getId()).isEqualTo(2L);
+        assertThat(result.getProducts().get(1).getName()).isEqualTo("hat");
+        assertThat(result.getProducts().get(1).getPrice()).isEqualByComparingTo("13.05");
     }
 
     @Test
@@ -79,14 +79,14 @@ class OrderMapperTest {
         List<OrderDto> result = orderMapper.toDtoList(List.of(order, order2));
 
         assertThat(result).hasSize(2);
-        assertThat(result.getFirst().id()).isEqualTo(1L);
-        assertThat(result.getFirst().orderNumber()).isEqualTo("ORD-001");
-        assertThat(result.getFirst().totalPrice()).isEqualByComparingTo("64.32");
-        assertThat(result.getFirst().products()).hasSize(2);
-        assertThat(result.get(1).id()).isEqualTo(2L);
-        assertThat(result.get(1).orderNumber()).isEqualTo("ORD-002");
-        assertThat(result.get(1).totalPrice()).isEqualByComparingTo("13.05");
-        assertThat(result.get(1).products()).hasSize(1);
+        assertThat(result.getFirst().getId()).isEqualTo(1L);
+        assertThat(result.getFirst().getOrderNumber()).isEqualTo("ORD-001");
+        assertThat(result.getFirst().getTotalPrice()).isEqualByComparingTo("64.32");
+        assertThat(result.getFirst().getProducts()).hasSize(2);
+        assertThat(result.get(1).getId()).isEqualTo(2L);
+        assertThat(result.get(1).getOrderNumber()).isEqualTo("ORD-002");
+        assertThat(result.get(1).getTotalPrice()).isEqualByComparingTo("13.05");
+        assertThat(result.get(1).getProducts()).hasSize(1);
     }
 
     @Test

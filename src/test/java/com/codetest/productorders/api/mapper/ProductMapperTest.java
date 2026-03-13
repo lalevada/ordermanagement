@@ -41,9 +41,9 @@ class ProductMapperTest {
     void toDto() {
         ProductDto result = productMapper.toDto(trousers);
 
-        assertThat(result.id()).isEqualTo(1L);
-        assertThat(result.name()).isEqualTo("trousers");
-        assertThat(result.price()).isEqualByComparingTo("51.27");
+        assertThat(result.getId()).isEqualTo(1L);
+        assertThat(result.getName()).isEqualTo("trousers");
+        assertThat(result.getPrice()).isEqualByComparingTo("51.27");
     }
 
     @Test
@@ -58,12 +58,12 @@ class ProductMapperTest {
         List<ProductDto> result = productMapper.toDtoList(List.of(trousers, hat));
 
         assertThat(result).hasSize(2);
-        assertThat(result.getFirst().id()).isEqualTo(1L);
-        assertThat(result.getFirst().name()).isEqualTo("trousers");
-        assertThat(result.getFirst().price()).isEqualByComparingTo("51.27");
-        assertThat(result.get(1).id()).isEqualTo(2L);
-        assertThat(result.get(1).name()).isEqualTo("hat");
-        assertThat(result.get(1).price()).isEqualByComparingTo("13.05");
+        assertThat(result.getFirst().getId()).isEqualTo(1L);
+        assertThat(result.getFirst().getName()).isEqualTo("trousers");
+        assertThat(result.getFirst().getPrice()).isEqualByComparingTo("51.27");
+        assertThat(result.get(1).getId()).isEqualTo(2L);
+        assertThat(result.get(1).getName()).isEqualTo("hat");
+        assertThat(result.get(1).getPrice()).isEqualByComparingTo("13.05");
     }
 
     @Test
