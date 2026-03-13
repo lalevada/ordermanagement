@@ -109,4 +109,17 @@ class OrderRepositoryTest {
         assertThat(products.get(1).getName()).isEqualTo("hat");
         assertThat(products.get(1).getPrice()).isEqualByComparingTo("13.05");
     }
+
+    @Test
+    void getOrderByIdNotFound() {
+        Order order = new Order();
+        order.setOrderNumber("ORD-001");
+        order.setProducts(List.of(trousers, hat));
+        order.setTotalPrice(new BigDecimal("64.32"));
+        orderRepository.save(order);
+
+        Optional<Order> found = orderRepository.findById(Long.MAX_VALUE);
+
+        assertThat(found).isEmpty();
+    }
 }
