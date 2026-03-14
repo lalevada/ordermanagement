@@ -1,5 +1,6 @@
 package com.codetest.productorders.api.controller;
 
+import com.codetest.productorders.api.dto.CreateProductDto;
 import com.codetest.productorders.api.dto.ProductDto;
 import com.codetest.productorders.api.error.GlobalExceptionHandler;
 import com.codetest.productorders.api.mapper.ProductMapper;
@@ -20,8 +21,11 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.hamcrest.Matchers.hasItem;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(ProductController.class)
@@ -116,5 +120,92 @@ class ProductControllerTest {
                .andExpect(jsonPath("$.errors").isArray())
                .andExpect(jsonPath("$.errors.length()").value(1))
                .andExpect(jsonPath("$.errors", hasItem("getProductById.id: must be greater than or equal to 1")));
+    }
+
+    @Test
+    void createProductSuccess() throws Exception {
+        when(productMapper.fromCreateProductDto(any(CreateProductDto.class))).thenReturn(trousers);
+        when(productService.createProduct(trousers)).thenReturn(trousers);
+        when(productMapper.toDto(trousers)).thenReturn(trousersDto);
+
+        mockMvc.perform(post("/v1/products")
+                       .contentType(MediaType.APPLICATION_JSON)
+                       .content("{\"name\":\"trousers\",\"price\":51.27}")
+                       .with(csrf())
+                       .accept(MediaType.APPLICATION_JSON))
+               .andExpect(status().isCreated())
+               .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+               .andExpect(jsonPath("$.id").value(1))
+               .andExpect(jsonPath("$.name").value("trousers"))
+               .andExpect(jsonPath("$.price").value(51.27));
+    }
+
+    @Test
+    void createProductWithEmptyBody() throws Exception {
+        mockMvc.perform(post("/v1/products")
+                       .contentType(MediaType.APPLICATION_JSON)
+                       .with(csrf())
+                       .accept(MediaType.APPLICATION_JSON))
+               .andExpect(status().isBadRequest())
+               .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+               .andExpect(jsonPath("$.errors").isArray())
+               .andExpect(jsonPath("$.errors.length()").value(1))
+               .andExpect(jsonPath("$.errors", hasItem("Request body is missing or malformed")));
+    }
+
+    @Test
+    void createProductWithNullName() throws Exception {
+        mockMvc.perform(post("/v1/products")
+                       .contentType(MediaType.APPLICATION_JSON)
+                       .content("{\"name\":null,\"price\":51.27}")
+                       .with(csrf())
+                       .accept(MediaType.APPLICATION_JSON))
+               .andExpect(status().isBadRequest())
+               .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+               .andExpect(jsonPath("$.errors").isArray())
+               .andExpect(jsonPath("$.errors.length()").value(1))
+               .andExpect(jsonPath("$.errors", hasItem("name: must not be empty")));
+    }
+
+    @Test
+    void createProductWithEmptyName() throws Exception {
+        mockMvc.perform(post("/v1/products")
+                       .contentType(MediaType.APPLICATION_JSON)
+                       .content("{\"name\":\"\",\"price\":51.27}")
+                       .with(csrf())
+                       .accept(MediaType.APPLICATION_JSON))
+               .andExpect(status().isBadRequest())
+               .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+               .andExpect(jsonPath("$.errors").isArray())
+               .andExpect(jsonPath("$.errors.length()").value(1))
+               .andExpect(jsonPath("$.errors", hasItem("name: must not be empty")));
+    }
+
+    @Test
+    void createProductWithNullPrice() throws Exception {
+        mockMvc.perform(post("/v1/products")
+                       .contentType(MediaType.APPLICATION_JSON)
+                       .content("{\"name\":\"trousers\",\"price\":null}")
+                       .with(csrf())
+                       .accept(MediaType.APPLICATION_JSON))
+               .andExpect(status().isBadRequest())
+               .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+               .andExpect(jsonPath("$.errors").isArray())
+               .andExpect(jsonPath("$.errors.length()").value(1))
+               .andExpect(jsonPath("$.errors", hasItem("price: must not be null")));
+    }
+
+    @Test
+    void createProductWithInvalidPrice() throws Exception {
+        mockMvc.perform(post("/v1/products")
+                       .contentType(MediaType.APPLICATION_JSON)
+                       .content("{\"name\":\"trousers\",\"price\":51.123}")
+                       .with(csrf())
+                       .accept(MediaType.APPLICATION_JSON))
+               .andExpect(status().isBadRequest())
+               .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+               .andExpect(jsonPath("$.errors").isArray())
+               .andExpect(jsonPath("$.errors.length()").value(1))
+               .andExpect(jsonPath("$.errors", hasItem("price: Price must have a maximum of 2 decimal places and up to 10 integer digits")));
     }
 }

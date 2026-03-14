@@ -1,5 +1,6 @@
 package com.codetest.productorders.api.controller;
 
+import com.codetest.productorders.api.dto.CreateProductDto;
 import com.codetest.productorders.api.dto.ProductDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -9,12 +10,15 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import java.util.List;
@@ -50,4 +54,17 @@ public interface ProductApi {
     @GetMapping("/{id}")
     ResponseEntity<ProductDto> getProductById(
             @NotNull @Min(1L) @Parameter(name = "id", description = "The ID of the product", required = true, in = ParameterIn.PATH) @PathVariable Long id);
+
+    @Operation(
+            summary = "Create a Product",
+            description = "Create a new product including price and name.",
+            responses = {
+                    @ApiResponse(responseCode = "201", description = "Product created",
+                            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ProductDto.class))),
+                    @ApiResponse(responseCode = "400", description = "Validation failed", content = @Content),
+                    @ApiResponse(responseCode = "500", description = "Server error", content = @Content)
+            }
+    )
+    @PostMapping
+    ResponseEntity<ProductDto> createProduct(@Valid @RequestBody CreateProductDto createProductDto);
 }
