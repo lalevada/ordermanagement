@@ -61,6 +61,31 @@ class OrderControllerTest {
     }
 
     @Test
+    void getAllOrders() throws Exception {
+        Order order2 = new Order();
+        order2.setId(2L);
+        order2.setOrderNumber("ORD-002");
+        order2.setTotalPrice(new BigDecimal("13.05"));
+
+        OrderDto orderDto2 = new OrderDto(2L, "ORD-002", new BigDecimal("13.05"), List.of());
+
+        when(orderService.getAllOrders()).thenReturn(List.of(order, order2));
+        when(orderMapper.toDtoList(List.of(order, order2))).thenReturn(List.of(orderDto, orderDto2));
+
+        mockMvc.perform(get("/v1/orders").accept(MediaType.APPLICATION_JSON))
+               .andExpect(status().isOk())
+               .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+               .andExpect(jsonPath("$").isArray())
+               .andExpect(jsonPath("$.length()").value(2))
+               .andExpect(jsonPath("$[0].id").value(1))
+               .andExpect(jsonPath("$[0].orderNumber").value("ORD-001"))
+               .andExpect(jsonPath("$[0].totalPrice").value(64.32))
+               .andExpect(jsonPath("$[1].id").value(2))
+               .andExpect(jsonPath("$[1].orderNumber").value("ORD-002"))
+               .andExpect(jsonPath("$[1].totalPrice").value(13.05));
+    }
+
+    @Test
     void getOrderFound() throws Exception {
         when(orderService.getOrderById(1L)).thenReturn(Optional.of(order));
         when(orderMapper.toDto(order)).thenReturn(orderDto);

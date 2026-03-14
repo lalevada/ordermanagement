@@ -4,6 +4,7 @@ import com.codetest.productorders.api.dto.OrderDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -16,10 +17,24 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+import java.util.List;
+
 @Tag(name = "Orders", description = "Order management API")
 @RequestMapping("/v1/orders")
 @Validated
 public interface OrderApi {
+
+    @Operation(
+            summary = "Get all Orders",
+            description = "Gets all orders and their Products.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Orders found",
+                            content = @Content(mediaType = "application/json", array = @ArraySchema(schema = @Schema(implementation = OrderDto.class)))),
+                    @ApiResponse(responseCode = "500", description = "Server error", content = @Content)
+            }
+    )
+    @GetMapping
+    ResponseEntity<List<OrderDto>> getAllOrders();
 
     @Operation(
             summary = "Get Order by id",
