@@ -116,10 +116,13 @@ curl -X POST http://localhost:8080/v1/orders \
 
 ### Architectural Decisions
 
-The most fundamental decision here is using java 21. This is a LTS release and allows the use of VirtualThreads. It goes a long way to providing scaleability.
+The most fundamental decision here is using java 21. This is a LTS release and allows the use of VirtualThreads. It goes a long way to providing scalability.
 
 Caching is extremely simple, Product objects are very small so many thousand is still a small amount of memory. I have used caffeine as we can configure TTL, maxSize and other constraints if necessary.
-Redis would be a good choice if the cache is shared between deployables. I have not included tests for caching but would in a production system.
+Redis would be a good choice if the cache is shared between deployables. 
+I have not included tests for caching but would in a production system. Product objects are entities so it would be unwise to cache them in production.
+
+There is no transaction management.
 
 ### Transparency
 
