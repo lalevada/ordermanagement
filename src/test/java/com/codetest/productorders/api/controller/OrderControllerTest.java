@@ -6,6 +6,7 @@ import com.codetest.productorders.api.mapper.OrderMapper;
 import com.codetest.productorders.core.domain.Order;
 import com.codetest.productorders.core.domain.Product;
 import com.codetest.productorders.core.service.OrderService;
+import com.codetest.productorders.core.service.ProductService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,10 +39,14 @@ class OrderControllerTest {
     private OrderService orderService;
 
     @MockitoBean
+    private ProductService productService;
+
+    @MockitoBean
     private OrderMapper orderMapper;
 
     private Order order;
     private OrderDto orderDto;
+    private Optional<Product> trousersOpt;
 
     @BeforeEach
     void setUp() {
@@ -49,6 +54,8 @@ class OrderControllerTest {
         trousers.setId(1L);
         trousers.setName("trousers");
         trousers.setPrice(new BigDecimal("51.27"));
+
+        trousersOpt = Optional.of(trousers);
 
         Product hat = new Product();
         hat.setId(2L);
@@ -69,6 +76,7 @@ class OrderControllerTest {
         when(orderMapper.fromDto(any(CreateOrderDto.class))).thenReturn(order);
         when(orderService.createOrder(order)).thenReturn(order);
         when(orderMapper.toDto(order)).thenReturn(orderDto);
+        when(productService.getProductById(any())).thenReturn(trousersOpt);
 
         mockMvc.perform(post("/v1/orders")
                        .contentType(MediaType.APPLICATION_JSON)
@@ -111,6 +119,8 @@ class OrderControllerTest {
 
     @Test
     void createOrderWithNullOrderNumber() throws Exception {
+        when(productService.getProductById(any())).thenReturn(trousersOpt);
+
         mockMvc.perform(post("/v1/orders")
                        .contentType(MediaType.APPLICATION_JSON)
                        .content("{\"orderNumber\":null,\"products\":[{\"id\":1}]}")
