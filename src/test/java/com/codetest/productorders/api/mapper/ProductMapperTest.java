@@ -1,25 +1,34 @@
 package com.codetest.productorders.api.mapper;
 
+import com.codetest.productorders.api.dto.CreateOrderProductDto;
 import com.codetest.productorders.api.dto.ProductDto;
+import com.codetest.productorders.core.db.ProductRepository;
 import com.codetest.productorders.core.domain.Product;
+import com.codetest.productorders.core.service.DefaultProductService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(SpringExtension.class)
-@Import(ProductMapperImpl.class)
+@Import({ProductMapperImpl.class, DefaultProductService.class})
 class ProductMapperTest {
 
     @Autowired
     private ProductMapper productMapper;
+
+    @MockitoBean
+    private ProductRepository productRepository;
 
     private Product trousers;
     private Product hat;
@@ -38,7 +47,36 @@ class ProductMapperTest {
     }
 
     @Test
-    void toDto() {
+    void fromDtoTest() {
+        when(productRepository.findById(1L)).thenReturn(Optional.of(trousers));
+
+        Product result = productMapper.fromDto(new CreateOrderProductDto(1L));
+
+        assertThat(result.getId()).isEqualTo(1L);
+        assertThat(result.getName()).isEqualTo("trousers");
+        assertThat(result.getPrice()).isEqualByComparingTo("51.27");
+    }
+
+    @Test
+    void fromDtoListTest() {
+        when(productRepository.findById(1L)).thenReturn(Optional.of(trousers));
+        when(productRepository.findById(2L)).thenReturn(Optional.of(hat));
+
+        List<Product> result = productMapper.fromDtoList(List.of(
+                new CreateOrderProductDto(1L),
+                new CreateOrderProductDto(2L)));
+
+        assertThat(result).hasSize(2);
+        assertThat(result.getFirst().getId()).isEqualTo(1L);
+        assertThat(result.getFirst().getName()).isEqualTo("trousers");
+        assertThat(result.getFirst().getPrice()).isEqualByComparingTo("51.27");
+        assertThat(result.get(1).getId()).isEqualTo(2L);
+        assertThat(result.get(1).getName()).isEqualTo("hat");
+        assertThat(result.get(1).getPrice()).isEqualByComparingTo("13.05");
+    }
+
+    @Test
+    void toDtoTest() {
         ProductDto result = productMapper.toDto(trousers);
 
         assertThat(result.getId()).isEqualTo(1L);
@@ -47,14 +85,14 @@ class ProductMapperTest {
     }
 
     @Test
-    void toDtoWithNullProduct() {
+    void toDtoWithNullProductTest() {
         ProductDto result = productMapper.toDto(null);
 
         assertThat(result).isNull();
     }
 
     @Test
-    void toDtoList() {
+    void toDtoListTest() {
         List<ProductDto> result = productMapper.toDtoList(List.of(trousers, hat));
 
         assertThat(result).hasSize(2);
@@ -67,14 +105,14 @@ class ProductMapperTest {
     }
 
     @Test
-    void toDtoListWithEmptyList() {
+    void toDtoListWithEmptyListTest() {
         List<ProductDto> result = productMapper.toDtoList(List.of());
 
         assertThat(result).isEmpty();
     }
 
     @Test
-    void toDtoListWithNullList() {
+    void toDtoListWithNullListTest() {
         List<ProductDto> result = productMapper.toDtoList(null);
 
         assertThat(result).isNull();
