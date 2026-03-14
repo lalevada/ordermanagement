@@ -2,6 +2,7 @@ package com.codetest.ordermanagement.core.service;
 
 import com.codetest.ordermanagement.core.db.ProductRepository;
 import com.codetest.ordermanagement.core.domain.Product;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -21,6 +22,7 @@ public class DefaultProductService implements ProductService {
         return (List<Product>) productRepository.findAll();
     }
 
+    @Cacheable(value = "product", key = "#id", unless = "#result == null")
     @Override
     public Optional<Product> getProductById(Long id) {
         return productRepository.findById(id);

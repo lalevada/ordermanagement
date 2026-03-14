@@ -118,6 +118,9 @@ curl -X POST http://localhost:8080/v1/orders \
 
 The most fundamental decision here is using java 21. This is a LTS release and allows the use of VirtualThreads. It goes a long way to providing scaleability.
 
+Caching is extremely simple, Product objects are very small so many thousand is still a small amount of memory. I have used caffeine as we can configure TTL, maxSize and other constraints if necessary.
+Redis would be a good choice if the cache is shared between deployables. I have not included tests for caching but would in a production system.
+
 ### Transparency
 
 I have used AI to provide a basis for this file and many tests. Always checking the output as AI is usually 'nearly right'.
