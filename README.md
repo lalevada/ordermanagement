@@ -54,18 +54,18 @@ Use the **Authorize** button in Swagger UI to enter the API key before executing
 
 ## Generating the OpenAPI YAML
 
-Running `verify` starts the application, generates `src/main/resources/static/productorders-api.yaml`
+Running `verify` starts the application, generates `src/main/resources/static/ordermanagement-api.yaml`
 from the live `/v3/api-docs.yaml` endpoint, then stops the application:
 
 ```bash
 ./mvnw verify
 ```
 
-The generated file is written to `src/main/resources/static/productorders-api.yaml` and is also
+The generated file is written to `src/main/resources/static/ordermanagement-api.yaml` and is also
 served at runtime via:
 
 ```
-http://localhost:8080/productorders-api.yaml
+http://localhost:8080/ordermanagement-api.yaml
 ```
 
 ## Endpoints

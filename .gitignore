@@ -33,4 +33,4 @@ build/
 .vscode/
 
 ### Openapi ###
-**/productorders-api.yaml
+**/ordermanagement-api.yaml

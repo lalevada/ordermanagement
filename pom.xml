@@ -9,9 +9,9 @@
 		<relativePath/>
 	</parent>
 	<groupId>com.codetest</groupId>
-	<artifactId>productorders</artifactId>
+	<artifactId>ordermanagement</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>productorders</name>
+	<name>OrderManagement</name>
 	<description>Coding test for Pollinate.</description>
 	<properties>
 		<java.version>21</java.version>
@@ -117,7 +117,7 @@
 				</executions>
 				<configuration>
 					<apiDocsUrl>http://localhost:8080/v3/api-docs.yaml</apiDocsUrl>
-					<outputFileName>productorders-api.yaml</outputFileName>
+					<outputFileName>ordermanagement-api.yaml</outputFileName>
 					<outputDir>${project.basedir}/src/main/resources/static</outputDir>
 				</configuration>
 			</plugin>
