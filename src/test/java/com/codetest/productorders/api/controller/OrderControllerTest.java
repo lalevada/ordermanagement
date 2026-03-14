@@ -1,5 +1,6 @@
 package com.codetest.productorders.api.controller;
 
+import com.codetest.productorders.api.dto.CreateOrderDto;
 import com.codetest.productorders.api.dto.OrderDto;
 import com.codetest.productorders.api.mapper.OrderMapper;
 import com.codetest.productorders.core.domain.Order;
@@ -19,8 +20,11 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.hamcrest.Matchers.hasItem;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(OrderController.class)
@@ -58,6 +62,65 @@ class OrderControllerTest {
         order.setProducts(List.of(trousers, hat));
 
         orderDto = new OrderDto(1L, "ORD-001", new BigDecimal("64.32"), List.of(trousers, hat));
+    }
+
+    @Test
+    void createOrderSuccess() throws Exception {
+        when(orderMapper.fromDto(any(CreateOrderDto.class))).thenReturn(order);
+        when(orderService.createOrder(order)).thenReturn(order);
+        when(orderMapper.toDto(order)).thenReturn(orderDto);
+
+        mockMvc.perform(post("/v1/orders")
+                       .contentType(MediaType.APPLICATION_JSON)
+                       .content("{\"orderNumber\":\"ORD-001\",\"products\":[{\"id\":1},{\"id\":2}]}")
+                       .with(csrf())
+                       .accept(MediaType.APPLICATION_JSON))
+               .andExpect(status().isCreated())
+               .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+               .andExpect(jsonPath("$.id").value(1))
+               .andExpect(jsonPath("$.orderNumber").value("ORD-001"))
+               .andExpect(jsonPath("$.totalPrice").value(64.32));
+    }
+
+    @Test
+    void createOrderWithEmptyBody() throws Exception {
+        mockMvc.perform(post("/v1/orders")
+                       .contentType(MediaType.APPLICATION_JSON)
+                       .with(csrf())
+                       .accept(MediaType.APPLICATION_JSON))
+               .andExpect(status().isBadRequest())
+               .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+               .andExpect(jsonPath("$.errors").isArray())
+               .andExpect(jsonPath("$.errors.length()").value(1))
+               .andExpect(jsonPath("$.errors", hasItem("Request body is missing or malformed")));
+    }
+
+    @Test
+    void createOrderWithProductNullId() throws Exception {
+        mockMvc.perform(post("/v1/orders")
+                       .contentType(MediaType.APPLICATION_JSON)
+                       .content("{\"orderNumber\":\"ORD-001\",\"products\":[{\"id\":null}]}")
+                       .with(csrf())
+                       .accept(MediaType.APPLICATION_JSON))
+               .andExpect(status().isBadRequest())
+               .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+               .andExpect(jsonPath("$.errors").isArray())
+               .andExpect(jsonPath("$.errors.length()").value(1))
+               .andExpect(jsonPath("$.errors", hasItem("products[0].id: must not be null")));
+    }
+
+    @Test
+    void createOrderWithNullOrderNumber() throws Exception {
+        mockMvc.perform(post("/v1/orders")
+                       .contentType(MediaType.APPLICATION_JSON)
+                       .content("{\"orderNumber\":null,\"products\":[{\"id\":1}]}")
+                       .with(csrf())
+                       .accept(MediaType.APPLICATION_JSON))
+               .andExpect(status().isBadRequest())
+               .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+               .andExpect(jsonPath("$.errors").isArray())
+               .andExpect(jsonPath("$.errors.length()").value(1))
+               .andExpect(jsonPath("$.errors", hasItem("orderNumber: must not be null")));
     }
 
     @Test

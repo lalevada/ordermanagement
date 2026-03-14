@@ -1,5 +1,6 @@
 package com.codetest.productorders.api.controller;
 
+import com.codetest.productorders.api.dto.CreateOrderDto;
 import com.codetest.productorders.api.dto.OrderDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -13,8 +14,11 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import java.util.List;
@@ -50,4 +54,17 @@ public interface OrderApi {
     @GetMapping("/{id}")
     ResponseEntity<OrderDto> getOrder(
             @NotNull @Min(1L) @Parameter(name = "id", description = "The ID of the order", required = true, in = ParameterIn.PATH) @PathVariable Long id);
+
+    @Operation(
+            summary = "Create an Order",
+            description = "Create a new order with a list of products.",
+            responses = {
+                    @ApiResponse(responseCode = "201", description = "Order created",
+                            content = @Content(mediaType = "application/json", schema = @Schema(implementation = OrderDto.class))),
+                    @ApiResponse(responseCode = "400", description = "Validation failed", content = @Content),
+                    @ApiResponse(responseCode = "500", description = "Server error", content = @Content)
+            }
+    )
+    @PostMapping
+    ResponseEntity<OrderDto> createOrder(@Valid @RequestBody CreateOrderDto createOrderDto);
 }

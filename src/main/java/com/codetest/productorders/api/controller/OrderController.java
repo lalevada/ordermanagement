@@ -1,10 +1,13 @@
 package com.codetest.productorders.api.controller;
 
+import com.codetest.productorders.api.dto.CreateOrderDto;
 import com.codetest.productorders.api.dto.OrderDto;
 import com.codetest.productorders.api.mapper.OrderMapper;
 import com.codetest.productorders.core.service.OrderService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -30,5 +33,12 @@ public class OrderController implements OrderApi {
         return orderService.getOrderById(id)
                            .map(order -> ResponseEntity.ok(orderMapper.toDto(order)))
                            .orElse(ResponseEntity.notFound().build());
+    }
+
+    @Override
+    public ResponseEntity<OrderDto> createOrder(@RequestBody CreateOrderDto createOrderDto) {
+        var savedOrder = orderService.createOrder(orderMapper.fromDto(createOrderDto));
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(orderMapper.toDto(savedOrder));
     }
 }
